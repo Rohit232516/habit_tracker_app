@@ -1,9 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-
-// @ts-expect-error: RN-specific bundle exports getReactNativePersistence at runtime
-import { initializeAuth, getReactNativePersistence } from "@firebase/auth/dist/rn/index.js";
+import { Platform } from "react-native";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDIWV4ulUINQRS-Cv88BiK1eQAhDF0XUQU",
@@ -16,9 +13,18 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-// Persist auth session in AsyncStorage and properly attach auth tokens to Firestore
-export const auth = initializeAuth(app, {
-  persistence: getReactNativePersistence(AsyncStorage),
-});
+function createAuth() {
+  if (Platform.OS === 'web') {
+    const { getAuth } = require("firebase/auth");
+    return getAuth(app);
+  }
+  // Native (iOS/Android) — use AsyncStorage persistence
+  const { initializeAuth, getReactNativePersistence } = require("@firebase/auth");
+  const AsyncStorage = require("@react-native-async-storage/async-storage").default;
+  return initializeAuth(app, {
+    persistence: getReactNativePersistence(AsyncStorage),
+  });
+}
 
+export const auth = createAuth();
 export const db = getFirestore(app);

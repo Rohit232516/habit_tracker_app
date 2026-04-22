@@ -18,7 +18,9 @@ const RootLayoutNavigation = () => {
   useEffect(() => {
     if (loading) return;
 
-    // Hide splash once auth state is determined
+    // Wait for router to settle — segments is empty during transitions
+    if (segments.length === 0) return;
+
     SplashScreen.hideAsync();
 
     const inAuthGroup = segments[0] === '(auth)';
